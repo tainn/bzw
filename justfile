@@ -5,12 +5,12 @@ alias s := sync
 default:
     @just --list --unsorted
 
-# astral lint && fmt && check
-fix:
-    ruff check bzw
-    ruff format bzw
-    ty check bzw
-
 # astral lib sync
 sync:
     uv sync
+
+# astral lint && fmt && check
+fix:
+    ruff check --fix bzw
+    ruff format bzw
+    ty check bzw
