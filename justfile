@@ -1,5 +1,5 @@
-alias f := fix
 alias s := sync
+alias f := fix
 
 # command list
 default:
