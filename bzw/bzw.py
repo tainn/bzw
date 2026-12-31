@@ -17,7 +17,7 @@ class Bzw:
         if not name.endswith(".bzw"):
             name = f"{name}.bzw"
 
-        name_root = name.split(".bzw")[0]
+        name_root = name.removesuffix(".bzw")
         true_name = name
         postfix_inc = 1
 
