@@ -10,7 +10,7 @@ from typing import Any, Literal, TypeAlias, get_args, get_origin, get_type_hints
 from hypothesis import strategies as st
 
 import bzw
-from bzw import extras, flags, materials, options, physics, values
+from bzw import extras, flags, materials, metadata, options, physics, values
 from bzw.elements import Element
 from tests.samples import TETRA_VERTICES
 
@@ -73,6 +73,10 @@ STRATEGIES: dict[object, Strategy] = {
     options.GroupName: st.just("SAMPLE.GROUP"),
     options.PluginPath: st.just("flagStay"),
     flags.Abbreviation: st.sampled_from(("ZZ", "9")),
+    metadata.Fact: TEXT.filter(lambda text: bool(text.strip())),
+    metadata.Description: st.lists(TEXT, max_size=3).map("\n".join).filter(lambda text: bool(text.strip())),
+    metadata.PartialDate: st.dates().map(str) | st.sampled_from(("2009", "2009-01")),
+    metadata.WebAddress: st.just("https://example.com/map"),
     physics.DeathMessage: TEXT.filter(lambda text: bool(text.strip())),
     extras.CommentText: st.lists(TEXT, max_size=3).map("\n".join),
 }

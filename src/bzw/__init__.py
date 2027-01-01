@@ -18,6 +18,7 @@ from bzw.materials import (
     TexturePulse,
     TextureSource,
 )
+from bzw.metadata import Metadata
 from bzw.obstacles.bases import Base
 from bzw.obstacles.boxes import Box, Pyramid, Side
 from bzw.obstacles.curves import Arc, Cone, MeshBox, MeshPyramid, Sphere
@@ -113,6 +114,7 @@ __all__ = [
     "MeshBox",
     "MeshFace",
     "MeshPyramid",
+    "Metadata",
     "MissingBaseError",
     "Name",
     "NonNegative",

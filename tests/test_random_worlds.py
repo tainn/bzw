@@ -14,16 +14,20 @@ NO_ROOM_FOR_FLAGS = "Unable to position flags on this world."
 
 @given(
     objects=st.lists(strategy(bzw.WorldObject), max_size=4),
+    metadata=strategy(bzw.Metadata | None),
     options=strategy(bzw.Options | None),
     water_level=strategy(bzw.WaterLevel | None),
 )
 def test_the_server_loads_random_worlds_without_complaints(
-    objects: list[bzw.WorldObject], options: bzw.Options | None, water_level: bzw.WaterLevel | None
+    objects: list[bzw.WorldObject],
+    metadata: bzw.Metadata | None,
+    options: bzw.Options | None,
+    water_level: bzw.WaterLevel | None,
 ) -> None:
     if water_level and not (options and options.jumping):
         water_level = replace(water_level, height=0)
     try:
-        world = bzw.World(options=options, water_level=water_level)
+        world = bzw.World(metadata=metadata, options=options, water_level=water_level)
         world.add(*BASES, *objects)
         content = world.render()
     except bzw.DuplicateNameError:

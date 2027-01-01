@@ -8,6 +8,7 @@ from bzw.compatibility import override
 from bzw.contents import Contents
 from bzw.elements import NamedBlock, WorldObject, parameter
 from bzw.errors import InvalidValueError
+from bzw.metadata import Metadata
 from bzw.options import Options
 from bzw.values import NonNegative, Positive
 from bzw.verification import verify
@@ -33,6 +34,8 @@ class World(NamedBlock):
     """Whether to leave out the walls around the world."""
     free_ctf_spawns: bool = False
     """Whether players of capture the flag join anywhere, instead of on a base of their team."""
+    metadata: Metadata | None = field(default=None, metadata=parameter(hidden=True))
+    """Title, authors, license and other facts about the map, which do not change the world itself."""
     options: Options | None = field(default=None, metadata=parameter(hidden=True))
     """Options of the server, such as the mode of the game."""
     water_level: WaterLevel | None = field(default=None, metadata=parameter(hidden=True))
@@ -77,7 +80,8 @@ class World(NamedBlock):
             MissingBaseError: If a team has players but no base in capture the flag.
         """  # ruff: ignore[extraneous-docstring-exception]
         verify(self._contents.objects, self.options)
-        blocks = [super().render()]
+        blocks = [self.metadata.render()] if self.metadata else []
+        blocks.append(super().render())
         if self.options:
             blocks.append(self.options.render())
         blocks.extend(self._contents.render())

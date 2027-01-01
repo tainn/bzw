@@ -65,6 +65,9 @@ the host. Each recipe starts a container and removes it when done. Only `just ou
 - A rule about one value belongs into its type, and one about several values of an object into its `problems`.
 - Reject what the server would reject, drop or ignore. Leave out what has no effect in BZFlag, and list it in
   `readme.md`.
+- `Metadata` is the one exception: BZFlag ignores it with warnings, but it follows an open proposal
+  (BZFlag-Dev/bzflag#361) that bzo already reads. Keep to the fields of the proposal and its discussion, and adapt
+  it once BZFlag reads it itself.
 - The source of BZFlag is the reference for the format, since its documentation is incomplete and partly wrong.
 
 ## Versions

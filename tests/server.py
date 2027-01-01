@@ -10,7 +10,9 @@ BZFS = "/usr/local/bin/bzfs"
 PORT = str(10000 + os.getpid() % 50000)
 CACHE_HEADER_SIZE = 14
 
+METADATA_WORDS = "metadata|title|version|author|created|sourceurl|license|description|endmetadata"
 EXPECTED_LINES = [
+    rf'.*: warning \(line \d+\): invalid object type "({METADATA_WORDS})" - skipping',
     r"",
     r"LIBCURL version: .*",
     r"Plugin: .* loaded from .*",

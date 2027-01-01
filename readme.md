@@ -13,13 +13,13 @@ Strictly typed creation of [BZFlag](https://www.bzflag.org) world files, the `.b
 Requires Python 3.11 or newer. Add the package to a project via [uv](https://docs.astral.sh/uv):
 
 ```sh
-uv add git+https://github.com/tainn/bzw.git --tag 0.4.0
+uv add git+https://github.com/tainn/bzw.git --tag 0.4.1
 ```
 
 Or install it into an existing environment:
 
 ```sh
-uv pip install git+https://github.com/tainn/bzw.git@0.4.0
+uv pip install git+https://github.com/tainn/bzw.git@0.4.1
 ```
 
 ## Quick start
@@ -69,7 +69,8 @@ bzfs -world arena.bzw
 | `world.write(path)`                 | writes the file, which must end in `.bzw` and not exist yet, and returns its path |
 | `world.write(path, overwrite=True)` | the same, but replaces an existing file                                           |
 
-`size` is the distance from the center to a wall, so the default of 400 makes a world of 800 by 800 units.
+`size` is the distance from the center to a wall, so the default of 400 makes a world of 800 by 800 units. Who made
+the map, and under which license, belongs into its [metadata](#metadata).
 
 ## Objects
 
@@ -219,6 +220,51 @@ world.add(
 
 Each variable of `Variable` is one that the server knows. `custom_variables` takes the names of those that plugins add.
 
+## Metadata
+
+`Metadata` tells who made a map, when and under which license, so that this stays with the file when it is passed on:
+
+```py
+from bzw import Box, Metadata, World
+
+world = World(
+    metadata=Metadata(
+        title="Old Tower",
+        version="1.2",
+        authors=("First Author", "Second Author"),
+        created="2009-01-12",
+        source_url="https://example.com/old-tower",
+        licenses=("CC-BY-SA-4.0",),
+        description="""
+            A tower for two teams.
+            Jump to get to the top.
+        """,
+    ),
+)
+world.add(Box(size=(20, 20, 40)))
+```
+
+All of it is optional, but at least one parameter is needed:
+
+| Parameter     | Content                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| `title`       | the name of the map, as players should see it                                                  |
+| `version`     | the version of the map, in any format                                                          |
+| `authors`     | the people who made it                                                                         |
+| `created`     | the date on which it was made, or as much of it as is known: `2009-01-12`, `2009-01` or `2009` |
+| `source_url`  | the page where it is published                                                                 |
+| `licenses`    | its licenses, preferably as [SPDX identifiers](https://spdx.org/licenses)                      |
+| `description` | one or more lines about it                                                                     |
+
+The format is a [proposal for BZFlag](https://github.com/BZFlag-Dev/bzflag/issues/361), and may still change:
+
+- [bzo](https://github.com/timriker/bzo/blob/main/docs/bzw.md#metadata), which plays BZFlag maps in the browser, already
+  reads it and shows it to players. `created` and `source_url` are its additions to the proposal.
+- The server of BZFlag 2.4 loads the same world with and without it, but logs a warning such as `invalid object type
+  "title" - skipping` for each of its lines. They are harmless. Without `metadata`, there are none.
+- A description is written as one `description` per line. The `metablock` of the proposal is left out, since a line in it
+  that starts with a word such as `end` keeps the server of today from starting.
+
 ## Meshes
 
 A `Mesh` has vertices, and faces that refer to them by their index, counterclockwise when seen from outside:
@@ -304,12 +350,14 @@ Parameters are written out, so a few differ from the [BZW format](https://wiki.b
 | `material_swaps` of groups                                            | `matswap`                                          |
 | `spawn_teams`, `safe_teams`, `spawn_flags`, `required_flags` of zones | `team`, `safety`, `flag`, `zoneflag`               |
 | `flag`, `team`, `initial_delay`, `delays`, `captured_team` of weapons | `type`, `color`, `initdelay`, `delay`, `eventteam` |
+| `authors`, `licenses`, `source_url` of metadata                       | `author`, `license`, `sourceurl`                   |
 
 Some parts of the format are left out on purpose:
 
 - **Synonyms**: `passable`, `pos`, `rot`, `diffuse`, `radius`, `hemi`, `-gndtex`, `-worldsize`
 - **No effect in BZFlag 2.4**: `addtexture`, shaders, `radial` physics, `horizontal` teleporters, the `onspawn` and
   `ondie` triggers of weapons, `-ws`
+- **Other metadata**: fields of your own, `metablock`, and what only the archive of bzo uses, such as `archived`
 - **Random worlds**: `-b`, `-cr`, `-density`, `-h`, `-t`
 - **Options that the server rejects in world files**, such as `-p` and `-passwd`, and `-setforced`
 
