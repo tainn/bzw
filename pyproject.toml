@@ -1,48 +1,71 @@
 [build-system]
-requires = ["setuptools", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build==0.14.0"]
+build-backend = "uv_build"
 
 [project]
 name = "bzw"
 version = "0.1.0"
-requires-python = ">=3.13"
+description = "Strictly typed creation of BZFlag world files"
+readme = "readme.md"
+license = "MIT"
+license-files = ["license"]
+requires-python = ">=3.11"
 dependencies = []
 
+[dependency-groups]
+dev = [
+  "hypothesis==6.179.0",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.8",
+  "ty==1.5.0",
+]
+
 [tool.ruff]
-fix = true
-indent-width = 4
+target-version = "py311"
 line-length = 120
-src = ["bzw"]
+preview = true
 
 [tool.ruff.lint]
-select = [
-  "F",
-  "E",
-  "W",
-  "I",
-  "N",
-  "UP",
-  "ANN",
-  "B",
-  "A",
-  "ICN",
-  "PIE",
-  "Q",
-  "RSE",
-  "RET",
-  "SIM",
-  "ARG",
-  "PTH"
-]
-ignore = ["ANN401"]
+select = ["ALL"]
+ignore = ["missing-trailing-comma", "CPY", "D1", "single-line-implicit-string-concatenation"]
 
-[tool.ruff.lint.isort]
-known-first-party = ["bzw"]
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
 
-[tool.ruff.format]
-preview = true
-indent-style = "space"
-line-ending = "lf"
-quote-style = "double"
-skip-magic-trailing-comma = false
-docstring-code-format = true
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.pydoclint]
+ignore-one-line-docstrings = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["magic-value-comparison", "assert"]
+"tools/smoke.py" = ["implicit-namespace-package", "assert"]
+
+[tool.ty.environment]
+python-version = "3.11"
+root = [".", "src"]
+
+[tool.ty.rules]
+all = "error"
+
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.pytest]
+minversion = "9.2"
+strict = true
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+addopts = ["-p", "no:cacheprovider"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["bzw"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = true

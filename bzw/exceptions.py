@@ -1,2 +1,0 @@
-class BadParamTypeError(Exception):
-    pass

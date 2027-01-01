@@ -1,0 +1,24 @@
+name: "bzw"
+
+services:
+  toolchain:
+    build:
+      context: "."
+      dockerfile: "Containerfile"
+      args:
+        - "HOST_UID"
+      labels:
+        - "project=bzw"
+    image: "bzw-toolchain:dev"
+    init: true
+    network_mode: "none"
+    volumes:
+      - ".:/work"
+    environment:
+      - "PYTHONPATH=/work/src"
+
+  network:
+    extends:
+      service: "toolchain"
+    pull_policy: "never"
+    network_mode: "bridge"
